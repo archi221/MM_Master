@@ -1,0 +1,9 @@
+# MM_Master – Pakete für Download & Vorbereitung des MTG-Datasets
+# Installation (Terminal, Venv aktiviert):  pip install -r requirements.txt
+# In Jupyter übernimmt die Install-Zelle am Anfang des Notebooks das Gleiche.
+
+datasets==5.2.0   # Hugging-Face-Datasets: laden, splitten, als Arrow speichern
+pillow            # Dekodierung der Kartenbilder (Image-Feature) – Pflicht
+hf_xet            # beschleunigter Download (das Dataset liegt im Xet-Storage)
+ipykernel         # damit die Venv als Jupyter-Kernel ausgewählt werden kann
+matplotlib        # Diagramme in den Analyse-Zellen (CMC, Farben, …)
