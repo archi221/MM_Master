@@ -68,9 +68,10 @@ df_karten = pd.read_csv("mtg_cards_unique.csv")  # liegt neben dem Notebook
 df_meta = df_meta.rename(columns={"name": "NAME"}).merge(
     df_karten, how="left", on="NAME"
 )
-df_meta.to_parquet("mtg_metadata.parquet")
 
 df_meta["bild_id"] = range(len(df_meta))
+df_meta.to_parquet("mtg_metadata.parquet")
+
 ds = ds.add_column("bild_id", list(range(len(ds))))
 ds.save_to_disk(ZIEL)
 
@@ -80,8 +81,7 @@ shutil.rmtree(
     Path.home() / ".cache/huggingface/hub/datasets--acidtib--tcg-mtg-cards",
     ignore_errors=True,
 )
-
-# 3) Arrow-Cache aufräumen → am Ende existiert genau EINE Kopie: ZIEL
+# Arrow-Cache aufräumen → am Ende existiert genau EINE Kopie: ZIEL
 cache_dir = Path.home() / ".cache/huggingface/datasets"
 for p in cache_dir.glob("*tcg*mtg*"):
     print("lösche Cache:", p)
