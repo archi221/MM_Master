@@ -55,7 +55,7 @@ ZIEL.parent.mkdir(parents=True, exist_ok=True)
 print(f"Speichere auf Zielordner: {ZIEL}")
 
 # Kann mehrere Stunden dauern. (164GB)
-ds = load_dataset("acidtib/tcg-mtg-cards", split="train")
+ds = load_dataset("acidtib/tcg-mtg-cards", split="train", verification_mode="no_checks")
 # text-Spalte (JSON) in echte Spalten – dekodiert KEINE Bilder, ~1 Minute
 meta = [json.loads(t) for t in ds["text"]]
 df_meta = pd.DataFrame(meta)
