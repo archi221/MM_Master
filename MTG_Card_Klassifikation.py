@@ -115,6 +115,15 @@ print("label:", row["label"], "← nur eine ID, keine Klassenzuordnung")
 # Karte direkt im Notebook anzeigen:
 row["image"]
 
+# %%
+import pandas as pd
+
+df = pd.read_parquet("mtg_metadata.parquet")
+print(df.shape)
+print(df.columns.tolist())
+print(df.describe())
+df.head()
+
 # %% [markdown]
 # ## 7) Analysen – nur Metadaten, keine Bilder
 #
@@ -204,21 +213,3 @@ print(jahr.value_counts().sort_index().to_string())
 
 ax = jahr.value_counts().sort_index().plot.bar(figsize=(12, 3))
 ax.set(title="Bilder nach Erst-Erscheinungsjahr", xlabel="Jahr", ylabel="Anzahl Bilder")
-# %%
-# Stärke/Widerstand der Kreaturen ('1/2'; '*', '{X}' … → NaN und fallen raus)
-pt = (
-    meta["POWER_TOUGHNESS"].dropna().str.split("/", expand=True).reindex(columns=[0, 1])
-)
-staerke = pd.to_numeric(pt[0], errors="coerce")
-widerstand = pd.to_numeric(pt[1], errors="coerce")
-print("Kreaturen mit Werten :", f"{staerke.notna().sum():,}", "von", f"{len(pt):,}")
-print(
-    "Ø Stärke / Widerstand:", round(staerke.mean(), 2), "/", round(widerstand.mean(), 2)
-)
-print()
-print(staerke.value_counts().sort_index().head(16).to_string())
-
-ax = staerke.value_counts().sort_index().head(12).plot.bar(figsize=(8, 3))
-ax.set(
-    title="Verteilung der Stärke (Kreaturen)", xlabel="Stärke", ylabel="Anzahl Bilder"
-);
