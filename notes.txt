@@ -1,0 +1,3 @@
+set liste welche genutzt wurde: https://www.mtgjson.com/data-models/set-list/
+karten mit bilder: https://huggingface.co/datasets/acidtib/tcg-mtg-cards
+kartendaten:  https://www.kaggle.com/datasets/douglascampospires/mtg-all-cards
