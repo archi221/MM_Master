@@ -2,8 +2,15 @@
 # Installation (Terminal, Venv aktiviert):  pip install -r requirements.txt
 # In Jupyter übernimmt die Install-Zelle am Anfang des Notebooks das Gleiche.
 
+#######################################################################################################
+# Python 3.14 erforderlich (python3.14 -m venv .venv): TensorFlow liefert keine Wheels für 3.15.
+#######################################################################################################
+
 datasets==5.2.0   # Hugging-Face-Datasets: laden, splitten, als Arrow speichern
 pillow            # Dekodierung der Kartenbilder (Image-Feature) – Pflicht
 hf_xet            # beschleunigter Download (das Dataset liegt im Xet-Storage)
 ipykernel         # damit die Venv als Jupyter-Kernel ausgewählt werden kann
 matplotlib        # Diagramme in den Analyse-Zellen (CMC, Farben, …)
+tensorflow[and-cuda]  # Neuronale Netze, [and-cuda] für GPU-Unterstützung
+keras             # High-Level-API für TensorFlow
+scikit-learn      # Klassische ML-Verfahren, Metriken, Preprocessing
