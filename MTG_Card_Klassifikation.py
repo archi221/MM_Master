@@ -38,6 +38,8 @@ df_filtered = df.drop_duplicates(subset=["NAME"])
 print(df.columns.tolist())
 print(df_data.columns.tolist())
 print(df_sets.columns.tolist())
+print(df.info())
+print(df.dtypes)
 
 # %% get some infos
 
@@ -105,28 +107,65 @@ plt.show()
 # %% get information aubout artist
 
 print(df_filtered.columns.tolist())
-print(df_filtered["artist"])
-print(df_filtered["artist"].nunique())
+artists = df["artist"].drop_duplicates()
+
+agg = df.groupby(by=["artist"]).agg(
+    count=("NAME", "count"),
+    cmc_count=("manaValue", "count"),
+)
+agg = agg.sort_values("count", ascending=True)
+agg = agg[agg["count"] > 300]
+print(agg["release_date"])
+agg.info()
+agg.describe()
+artists = artists.to_list()
+print(len(agg[agg["count"] > 300]))
+print(agg.head())
 
 
 # %% Testen wie groß die bilder sind
-# %% neuronales netz
+from pathlib import Path
+from datasets import load_from_disk
 
-inputs = keras.Input(shape=(32, 32, 3))
-x = layers.Conv2D(32, 3, activation="relu")(inputs)
-x = layers.Conv2D(64, 3, activation="relu")(x)
+ds_check = load_from_disk(dataPath + "mtg_cards")
+print(ds_check)
+
+row = ds_check[0]
+
+# Karte direkt im Notebook anzeigen:
+from PIL.PngImagePlugin import PngImageFile
+
+img: PngImageFile = row["image"]  # pyright: ignore[reportAssignmentType]
+
+# pyright: reportAttributeAccessIssue=false
+img.show()
+
+img.size
+print("Größe (Breite, Höhe):", img.size)
+print("Modus:", img.mode)
+img_in_MB = len(img.tobytes()) / 1000000
+print("Größe im RAM (MB):", img_in_MB)
+print("batchsize für 8 GB Ram Nutzung", 8 * 1000 / img_in_MB)
+
+# %% neuronales netz
+print(len(df))
+
+inputs = keras.Input(shape=(500, 700, 3))
+x = layers.Conv2D(256, 3, activation="relu")(inputs)
+x = layers.Conv2D(128, 3, activation="relu")(x)
 residual = x = layers.MaxPooling2D(3)(x)
 
-x = layers.Conv2D(64, 3, padding="same")(x)
+x = layers.Conv2D(256, 3, padding="same")(x)
 x = layers.Activation("relu")(x)
-x = layers.Conv2D(64, 3, padding="same")(x)
+x = layers.Conv2D(128, 3, padding="same")(x)
 x = layers.Activation("relu")(x)
 x = x + residual
 
-x = layers.Conv2D(64, 3, activation="relu")(x)
+x = layers.Conv2D(256, 3, activation="relu")(x)
 x = layers.GlobalAveragePooling2D()(x)
-outputs = layers.Dense(10, activation="softmax")(x)
+outputs = layers.Dense(1574, activation="softmax")(x)
 
 model = keras.Model(inputs, outputs, name="mini_resnet")
 keras.utils.plot_model(model, "mini_resnet.png")
-model.fit(, epochs=10)
+# model.fit(, epochs=10, batch_size=5000)
+model.save("model.keras")

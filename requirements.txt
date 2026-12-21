@@ -14,3 +14,14 @@ matplotlib        # Diagramme in den Analyse-Zellen (CMC, Farben, …)
 tensorflow[and-cuda]  # Neuronale Netze, [and-cuda] für GPU-Unterstützung
 keras             # High-Level-API für TensorFlow
 scikit-learn      # Klassische ML-Verfahren, Metriken, Preprocessing
+pydot
+graphviz
+
+# Nur fuer den Editor (pyright), wird im Code nicht importiert:
+# Typ-Stubs fuer pandas. pandas selbst liefert keine Typ-Informationen mit, pyright
+# muss die Typen sonst aus dem pandas-Quellcode herleiten. Das brauchte in
+# MTG_Card_Klassifikation.py pro Tastendruck ca. 1 s (Ausloeser: df.loc[maske, "NAME"]),
+# mit den Stubs ca. 0,3 s.
+# Die Version muss zur installierten pandas-Version passen (hier pandas 3.1.2);
+# bei einem pandas-Update pandas-stubs mitziehen.
+pandas-stubs==3.1.2.261202
