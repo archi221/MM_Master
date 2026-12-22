@@ -6,7 +6,6 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 import keras
 from keras import layers
-from pandas.io.formats.style_render import Subset
 
 
 local_path = Path.home()
@@ -214,15 +213,22 @@ for i, artist in enumerate(artists):
     x_test.extend(current_artist.merge(to_add, on=key, how="inner")["bild_id"])
     n = [0] * len_artist
     n[i] = 1
-    n = n * len_train
+    n = n * len_test
     y_test.extend(n)
 
     to_add = current_artist_nod[key][len_train + len_test : len_train + 2 * len_test]
     x_validation.extend(current_artist.merge(to_add, on=key, how="inner")["bild_id"])
     n = [0] * len_artist
     n[i] = 1
-    n = n * len_train
+    n = n * len_test
     y_validation.extend(n)
+
+x_train = np.stack(x_train)
+y_train = np.stack(y_train)
+x_test = np.stack(x_test)
+y_test = np.stack(y_test)
+x_validation = np.stack(x_validation)
+y_validation = np.stack(y_validation)
 
 print(len(df))
 
