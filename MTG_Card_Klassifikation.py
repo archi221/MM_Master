@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 import keras
 from keras import layers
+from pandas.io.formats.style_render import Subset
 
 
 local_path = Path.home()
@@ -113,14 +114,30 @@ agg = df.groupby(by=["artist"]).agg(
     count=("NAME", "count"),
     cmc_count=("manaValue", "count"),
 )
-agg = agg.sort_values("count", ascending=True)
+agg = agg.sort_values("count", ascending=False)
 agg = agg[agg["count"] > 300]
-print(agg["release_date"])
 agg.info()
 agg.describe()
 artists = artists.to_list()
 print(len(agg[agg["count"] > 300]))
 print(agg.head())
+
+fig, ax = plt.subplots()
+ax.set_title("Bilder Pro Artists")
+
+assert isinstance(agg, pd.DataFrame)
+
+x = np.arange(len(agg))
+
+ax.plot(x, agg["count"], alpha=0.3, label="Mean CMC")
+
+
+ax.set_xlabel("Artists")
+ax.set_ylabel("Bilder")
+
+plt.tight_layout()
+ax.legend()
+plt.show()
 
 
 # %% Testen wie groß die bilder sind
@@ -140,7 +157,8 @@ img: PngImageFile = row["image"]  # pyright: ignore[reportAssignmentType]
 # pyright: reportAttributeAccessIssue=false
 img.show()
 
-img.size
+
+# testen wie groß die bilder sind
 print("Größe (Breite, Höhe):", img.size)
 print("Modus:", img.mode)
 img_in_MB = len(img.tobytes()) / 1000000
@@ -148,6 +166,64 @@ print("Größe im RAM (MB):", img_in_MB)
 print("batchsize für 8 GB Ram Nutzung", 8 * 1000 / img_in_MB)
 
 # %% neuronales netz
+
+print(df.columns.to_list())
+df_no_duplicate_set_name = df.drop_duplicates(subset=["NAME", "setCode"])
+df["total_pictures_artist"] = df_no_duplicate_set_name.groupby(by=["artist"])[
+    "NAME"
+].transform("count")
+df["total_pictures_artist_with_duplicates"] = df.groupby(by=["artist"])[
+    "NAME"
+].transform("count")
+
+df = df[df["total_pictures_artist"] > 300]
+
+artists = df["artist"].drop_duplicates()
+len_artist = artists.nunique()
+df[["total_pictures_artist", "total_pictures_artist_with_duplicates"]].describe()
+print(df.columns.to_list())
+x_train = []
+y_train = []
+x_test = []
+y_test = []
+x_validation = []
+y_validation = []
+
+for i, artist in enumerate(artists):
+    current_artist = df[df["artist"] == artist]
+    current_artist_nod = current_artist.drop_duplicates(subset=["NAME", "setCode"])
+    len_current = current_artist["total_pictures_artist"].iloc[0]
+
+    len_train = int(len_current * 0.7)
+    len_test = int(0.15 * len_current)
+
+    to_add = []
+    key = ["NAME", "setCode"]
+    if len_current > 1429:
+        len_train = 999
+        len_test = 215
+
+    to_add = current_artist_nod[key][:len_train]
+    x_train.extend(current_artist.merge(to_add, on=key, how="inner")["bild_id"])
+    n = [0] * len_artist
+    n[i] = 1
+    n = n * len_train
+    y_train.extend(n)
+
+    to_add = current_artist_nod[key][len_train : len_train + len_test]
+    x_test.extend(current_artist.merge(to_add, on=key, how="inner")["bild_id"])
+    n = [0] * len_artist
+    n[i] = 1
+    n = n * len_train
+    y_test.extend(n)
+
+    to_add = current_artist_nod[key][len_train + len_test : len_train + 2 * len_test]
+    x_validation.extend(current_artist.merge(to_add, on=key, how="inner")["bild_id"])
+    n = [0] * len_artist
+    n[i] = 1
+    n = n * len_train
+    y_validation.extend(n)
+
 print(len(df))
 
 inputs = keras.Input(shape=(500, 700, 3))

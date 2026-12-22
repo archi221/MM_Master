@@ -1,3 +1,46 @@
 set liste welche genutzt wurde: https://www.mtgjson.com/data-models/set-list/
 karten mit bilder: https://huggingface.co/datasets/acidtib/tcg-mtg-cards
 kartendaten:  https://www.kaggle.com/datasets/douglascampospires/mtg-all-cards
+
+Reinfolge der artists für das neuronale netzt:
+In [158]: print(artists)
+2          Steven Belledin
+9             Matt Cavotta
+23               John Avon
+28     Christopher Moeller
+31             Daren Bader
+50            Matt Stewart
+58              Kev Walker
+63           Igor Kieryluk
+66                 Daarken
+70           Kieran Yanner
+80             Dan Frazier
+87         Donato Giancola
+89           Jesper Ejsing
+92          Steve Prescott
+103     Dan Murayama Scott
+123         Heather Hudson
+152          Adam Paquette
+156         Anson Maddocks
+159           Zoltan Boros
+166                   Izzy
+169       Raymond Swanland
+176       Daniel Ljunggren
+177              Nils Hamm
+188         Carl Critchlow
+190           Pete Venters
+233        Svetlin Velinov
+240         Eric Deschamps
+263         Randy Gallegos
+297               Mark Zug
+311         Douglas Shuler
+312            Volkan Baǵa
+315         Wayne Reynolds
+324             Mark Poole
+330            Ron Spencer
+470           Greg Staples
+473          Karl Kopinski
+597        Slawomir Maniak
+620             Mark Tedin
+931             Chris Rahn
+972          Rob Alexander
